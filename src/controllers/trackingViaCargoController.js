@@ -1,4 +1,3 @@
-// trackingViaCargoController.js
 import ViaCargo from '../models/viaCargoModel.js';
 import scrapeViaCargo from '../scrapper/viaCargoScraper.js';
 

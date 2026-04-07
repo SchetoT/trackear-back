@@ -7,11 +7,11 @@ import config from './config/config.js';
 
 const app = express();
 
-const corsOptions = {
-  origin: [config.FRONTEND_URL],
-  methods: ['GET'],
-  allowedHeaders: ['Content-Type']
-};
+const allowedOrigins = [
+  'https://trackear-schetots-projects.vercel.app',
+  'https://trackear-git-main-schetots-projects.vercel.app',
+  'http://localhost:4321'
+];
 
 const trackingLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -26,7 +26,17 @@ const trackingLimiter = rateLimit({
 app.disable('x-powered-by');
 
 app.use(helmet());
-app.use(cors(corsOptions));
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('Not allowed by CORS'));
+  },
+  methods: ['GET'],
+  allowedHeaders: ['Content-Type']
+}));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api/tracking', trackingLimiter, trackingRoutes);
 

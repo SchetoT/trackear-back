@@ -1,21 +1,16 @@
-// viaCargoScraper.js
 import puppeteer from 'puppeteer';
 import axios from 'axios';
 
 const scrapeViaCargo = async (trackingNumber) => {
   let browser;
   try {
-    // 1️⃣ Abrir Puppeteer para obtener tokenRecaptcha dinámico
     browser = await puppeteer.launch({ headless: true });
     const page = await browser.newPage();
 
-    // Ir a la página oficial de seguimiento
     await page.goto('https://formularios.viacargo.com.ar/seguimiento-envio', { waitUntil: 'networkidle2' });
 
-    // Esperar que el input del token esté presente
     await page.waitForSelector('input[name="tokenRecaptcha"]', { timeout: 10000 });
 
-    // Extraer el valor del token
     const tokenRecaptcha = await page.$eval('input[name="tokenRecaptcha"]', el => el.value);
 
     if (!tokenRecaptcha) throw new Error('No se pudo obtener tokenRecaptcha');
@@ -39,7 +34,6 @@ const scrapeViaCargo = async (trackingNumber) => {
 
     const obj = data.ok[0].objeto;
 
-    // 3️⃣ Parsear la info en formato limpio
     const history = obj.listaEventos?.map(ev => ({
       date: ev.fechaEvento,
       location: ev.deleNombre,
